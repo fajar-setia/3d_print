@@ -1,0 +1,9 @@
+[Unit]
+Description=Deploy 3D Sales Manager when GitHub main changes
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/3d-sales-auto-deploy
+TimeoutStartSec=900
