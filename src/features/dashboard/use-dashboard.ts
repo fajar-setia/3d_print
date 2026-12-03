@@ -3,12 +3,14 @@ import { api } from "@/lib/client/api";
 import { configs, empty, numeric } from "./configs";
 import { today } from "./format";
 import type { Row, Section } from "./types";
+import { useRouter } from "next/navigation";
 
-export function useDashboard() {
+export function useDashboard(initialSection: Section) {
+  const router = useRouter();
   const [user, setUser] = useState<Row | null>(null),
     [checking, setChecking] = useState(true),
     [login, setLogin] = useState({ username: "", password: "" }),
-    [section, setSection] = useState<Section>("dashboard"),
+    [section, setSection] = useState<Section>(initialSection),
     [mobile, setMobile] = useState(false),
     [rows, setRows] = useState<Row[]>([]),
     [categories, setCategories] = useState<Row[]>([]),
@@ -80,6 +82,7 @@ export function useDashboard() {
       .catch(() => setUser(null))
       .finally(() => setChecking(false));
   }, []);
+  useEffect(() => { setSection(initialSection); }, [initialSection]);
   useEffect(() => {
     if (user) void load(section);
   }, [user, section, load]);
@@ -89,6 +92,7 @@ export function useDashboard() {
   };
   const changeSection = (s: Section) => {
     setSection(s);
+    router.push(s === "dashboard" ? "/dashboard" : `/${s}`);
     setEditing(null);
     setMobile(false);
     setQuery("");

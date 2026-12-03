@@ -28,6 +28,7 @@ export default function EntityListSection({
     archive,
   } = store;
   const formatCell = (k: string, v: unknown) => {
+    if (k === "image_url") return v ? <img className="product-thumb" src={String(v)} alt="Foto produk" /> : "—";
     if (k === "included_in_item_cost")
       return Number(v) ? "Termasuk biaya item" : "Pengeluaran terpisah";
     if (k === "active")

@@ -13,8 +13,10 @@ import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import { useDashboard } from "./use-dashboard";
 
-export default function DashboardApp() {
-  const store = useDashboard();
+import type { Section } from "./types";
+
+export default function DashboardApp({ initialSection = "dashboard" }: { initialSection?: Section }) {
+  const store = useDashboard(initialSection);
   const {
     checking,
     user,

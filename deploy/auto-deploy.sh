@@ -39,6 +39,13 @@ gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" 
   --symmetric --cipher-algo AES256 --output "$backup_dir/pre-deploy-$stamp.sqlite.gz.gpg" "$backup_tmp/app.sqlite.gz"
 gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$passphrase_file" \
   --decrypt "$backup_dir/pre-deploy-$stamp.sqlite.gz.gpg" | gzip -t
+if [[ -d "$app/data/product-images" ]]; then
+  tar -C "$app/data" -czf "$backup_tmp/product-images.tar.gz" product-images
+  gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
+    --symmetric --cipher-algo AES256 --output "$backup_dir/pre-deploy-$stamp.product-images.tar.gz.gpg" "$backup_tmp/product-images.tar.gz"
+  gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$passphrase_file" \
+    --decrypt "$backup_dir/pre-deploy-$stamp.product-images.tar.gz.gpg" | tar -tzf - >/dev/null
+fi
 
 rollback="$app/.autodeploy-rollback-$stamp"
 install -d -m 0700 -o openbot -g openbot "$rollback"
@@ -78,7 +85,7 @@ fi
 
 healthy() {
   local page auth
-  page=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 http://127.0.0.1:3100/ || true)
+  page=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 http://127.0.0.1:3100/dashboard || true)
   auth=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 http://127.0.0.1:3100/api/auth/me || true)
   [[ $page == 200 && $auth == 401 ]]
 }

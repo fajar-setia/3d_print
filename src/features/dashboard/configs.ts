@@ -42,7 +42,7 @@ export const configs: Partial<
       { key: "sku", label: "SKU" },
       { key: "category_id", label: "Kategori", type: "category" },
       { key: "description", label: "Deskripsi" },
-      { key: "image_url", label: "URL foto", type: "url" },
+      { key: "image_url", label: "Foto produk", type: "photo" },
       { key: "price", label: "Harga jual", type: "number", required: true },
       {
         key: "production_cost",
@@ -61,6 +61,7 @@ export const configs: Partial<
       { key: "notes", label: "Catatan" },
     ],
     columns: [
+      ["image_url", "Foto"],
       ["name", "Produk"],
       ["sku", "SKU"],
       ["category_id", "Kategori"],

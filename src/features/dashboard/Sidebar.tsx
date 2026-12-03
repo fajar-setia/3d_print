@@ -25,14 +25,15 @@ export default function Sidebar({ store }: { store: DashboardStore }) {
         </div>
         <nav aria-label="Navigasi utama">
           {nav.map(([id, label, Icon]) => (
-            <button
+            <a
               key={id}
+              href={id === "dashboard" ? "/dashboard" : `/${id}`}
               className={"nav-item " + (section === id ? "selected" : "")}
-              onClick={() => changeSection(id)}
+              onClick={(event) => { event.preventDefault(); changeSection(id); }}
             >
               <Icon size={19} />
               {label}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="side-footer">

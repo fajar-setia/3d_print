@@ -1,4 +1,2 @@
-import DashboardApp from "@/features/dashboard/DashboardApp";
-export default function Home() {
-  return <DashboardApp />;
-}
+import { redirect } from "next/navigation";
+export default function Home() { redirect("/dashboard"); }
