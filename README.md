@@ -43,4 +43,11 @@ git commit -m "Jelaskan perubahan"
 git push origin main
 ```
 
-VPS memeriksa branch `main` setiap sekitar lima menit dan memasang commit baru hanya setelah typecheck dan build lulus. Saat terjadi kegagalan pemeriksaan setelah pemasangan, build sebelumnya dipulihkan. `git pull` di komputer lokal tetap dilakukan sendiri saat ingin mengambil perubahan dari GitHub.
+Pembaruan VPS sekarang **manual**; timer pemeriksaan berkala dinonaktifkan. Setelah `git push origin main`, masuk ke VPS sebagai pengguna `ubuntu` dan jalankan:
+
+```bash
+sudo systemctl start 3d-sales-auto-deploy.service
+sudo systemctl show 3d-sales-auto-deploy.service -p Result -p ExecMainStatus
+```
+
+Perintah itu mengambil `main`, menjalankan typecheck dan build, membuat cadangan terenkripsi, lalu memasang versi baru. Jika pemeriksaan setelah pemasangan gagal, build sebelumnya dipulihkan. `git pull` di komputer lokal tetap dilakukan sendiri saat ingin mengambil perubahan dari GitHub.
