@@ -1,0 +1,25 @@
+[Unit]
+Description=3D Sales Manager Next.js
+After=network.target
+
+[Service]
+Type=simple
+User=openbot
+Group=openbot
+WorkingDirectory=/var/lib/openbot/OpenBot/Shared/3d_printProject/app
+Environment=NODE_ENV=production
+Environment=DATABASE_PATH=/var/lib/openbot/OpenBot/Shared/3d_printProject/app/data/app.sqlite
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStartPre=/usr/bin/test -f /var/lib/openbot/OpenBot/Shared/3d_printProject/app/.next/BUILD_ID
+ExecStart=/usr/bin/node /var/lib/openbot/OpenBot/Shared/3d_printProject/app/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/openbot/OpenBot/Shared/3d_printProject/app/data /var/lib/openbot/OpenBot/Shared/3d_printProject/app/.next
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -6,7 +6,8 @@ import { currentUser, newSession, tokenHash, verifyPassword } from '@/lib/backen
 
 export const runtime = 'nodejs';
 type Obj = Record<string, unknown>;
-const bad = (message:string,status=400) => NextResponse.json({error:message},{status});
+const noStore = {'Cache-Control':'no-store, private'};
+const bad = (message:string,status=400) => NextResponse.json({error:message},{status,headers:noStore});
 const str = (v:unknown,max=500) => typeof v==='string' ? v.trim().slice(0,max) : '';
 const id = (v:unknown) => Number.isSafeInteger(Number(v)) && Number(v)>0 ? Number(v) : 0;
 const money = (v:unknown) => typeof v==='number' && Number.isSafeInteger(v) && v>=0 ? v : null;
@@ -21,12 +22,30 @@ const flag = (v:unknown) => v===false || v===0 ? 0 : 1;
 const get = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args as SQLInputValue[]);
 const all = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args as SQLInputValue[]);
 const run = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args as SQLInputValue[]);
-const body = async (r:NextRequest):Promise<Obj> => { const x=await r.json(); if (!x || typeof x!=='object' || Array.isArray(x)) throw Error('JSON object required'); return x; };
-const result = (data:unknown,status=200) => NextResponse.json(data,{status});
+const MAX_BODY_BYTES = 64 * 1024;
+const body = async (r:NextRequest):Promise<Obj> => {
+  if (!r.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw Error('Content-Type harus application/json');
+  const reader=r.body?.getReader();
+  if (!reader) throw Error('JSON object required');
+  const chunks:Uint8Array[]=[];
+  let size=0;
+  while (true) {
+    const {done,value}=await reader.read();
+    if (done) break;
+    size+=value.byteLength;
+    if (size>MAX_BODY_BYTES) { await reader.cancel(); throw Error('Request terlalu besar'); }
+    chunks.push(value);
+  }
+  const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
+  if (!x || typeof x!=='object' || Array.isArray(x)) throw Error('JSON object required');
+  return x;
+};
+const result = (data:unknown,status=200) => NextResponse.json(data,{status,headers:noStore});
 const originOkay = (r:NextRequest) => {
   const origin=r.headers.get('origin');
-  const host=r.headers.get('x-forwarded-host') || r.headers.get('host');
-  return !origin || (host && new URL(origin).host===host);
+  if (r.headers.get('sec-fetch-site')==='cross-site') return false;
+  if (!origin) return true;
+  try { return new URL(origin).host===r.headers.get('host'); } catch { return false; }
 };
 const categories = new Set(['categories','products','materials','expense-categories','expenses','sales']);
 const values = (type:string,b:Obj) => {
@@ -107,18 +126,15 @@ async function handle(r:NextRequest,{params}:{params:Promise<{path:string[]}>}) 
       const user=get('SELECT id,username,password_hash FROM users WHERE username=?',username) as {id:number;username:string;password_hash:string}|undefined;
       // Per-username bucket works even when forwarded IP headers cannot be trusted.
       const key='login:'+username.toLowerCase();
-      const globalKey='login:global';
       const readAttempts=(bucket:string) => {
         const row=get('SELECT value FROM settings WHERE key=?',bucket) as {value:string}|undefined;
         return row ? JSON.parse(row.value) as {count:number;until:number} : {count:0,until:0};
       };
-      const attempts=readAttempts(key), globalAttempts=readAttempts(globalKey);
-      if ((attempts.until>Date.now() && attempts.count>=5) || (globalAttempts.until>Date.now() && globalAttempts.count>=20)) return bad('Terlalu banyak percobaan. Coba lagi nanti.',429);
+      const attempts=readAttempts(key);
+      if (attempts.until>Date.now() && attempts.count>=5) return bad('Terlalu banyak percobaan. Coba lagi nanti.',429);
       if(!user || !verifyPassword(password,user.password_hash)) {
         const count=attempts.until>Date.now()?attempts.count+1:1;
         run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',key,JSON.stringify({count,until:Date.now()+15*60000}));
-        const globalCount=globalAttempts.until>Date.now()?globalAttempts.count+1:1;
-        run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',globalKey,JSON.stringify({count:globalCount,until:Date.now()+15*60000}));
         return bad('Nama pengguna atau kata sandi salah',401);
       }
       run('DELETE FROM settings WHERE key=?',key);
@@ -142,9 +158,13 @@ async function handle(r:NextRequest,{params}:{params:Promise<{path:string[]}>}) 
       if(sub==='summary') return result(data);
       if(sub==='sales.csv') {
         const header='Nomor,Tanggal,Pelanggan,Subtotal,Diskon,Biaya Tambahan,Total,Metode Pembayaran,Status Pembayaran,Status Pesanan';
-        const csv=(v:unknown)=>'"'+String(v??'').replaceAll('"','""').replace(/^[=+\-@]/,"'$&")+'"';
+        const csv=(v:unknown)=>{
+          const value=String(v??'');
+          const safe=/^\s*[=+\-@]/.test(value)?"'"+value:value;
+          return '"'+safe.replaceAll('"','""')+'"';
+        };
         const rows=data.sales.map(s=>[s.number,s.date,s.customer_name,s.subtotal,s.discount,s.additional_cost,s.total,s.payment_method,s.payment_status,s.order_status].map(csv).join(','));
-        return new NextResponse('\uFEFF'+[header,...rows].join('\r\n'),{headers:{'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="laporan-penjualan.csv"'}});
+        return new NextResponse('\uFEFF'+[header,...rows].join('\r\n'),{headers:{...noStore,'content-type':'text/csv; charset=utf-8','content-disposition':'attachment; filename="laporan-penjualan.csv"'}});
       }
     }
     if(section==='settings') {
@@ -223,6 +243,8 @@ async function handle(r:NextRequest,{params}:{params:Promise<{path:string[]}>}) 
     return bad('Metode tidak diizinkan',405);
   } catch(e) {
     const message=e instanceof Error?e.message:'Kesalahan server';
+    if(message==='Request terlalu besar') return bad(message,413);
+    if(message==='Content-Type harus application/json') return bad(message,415);
     if(message.includes('UNIQUE constraint')) return bad('Data dengan nilai unik ini sudah ada',409);
     if(message.includes('FOREIGN KEY')) return bad('Data sedang digunakan',409);
     if(message.includes('SQLITE')) { console.error('Database request failed');return bad('Kesalahan database',500); }
