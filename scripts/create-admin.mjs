@@ -1,0 +1,22 @@
+import { DatabaseSync } from 'node:sqlite';
+import { scryptSync, randomBytes } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+const username=process.argv[2] || 'admin';
+if (!/^[a-zA-Z0-9_-]{3,40}$/.test(username)) throw Error('Username harus 3-40 huruf/angka/_/-');
+process.stdout.write('Password admin: ');
+process.stdin.setEncoding('utf8');
+let password='';
+for await (const chunk of process.stdin) password+=chunk;
+password=password.trimEnd();
+if(password.length<12) throw Error('Password minimal 12 karakter');
+const salt=randomBytes(16).toString('hex');
+const hash=salt+':'+scryptSync(password,salt,64).toString('hex');
+const path=resolve(process.env.DATABASE_PATH || './data/app.sqlite');
+mkdirSync(dirname(path),{recursive:true,mode:0o700});
+const db=new DatabaseSync(path);
+db.exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+db.prepare('INSERT INTO users(username,password_hash) VALUES(?,?) ON CONFLICT(username) DO UPDATE SET password_hash=excluded.password_hash').run(username,hash);
+db.close();
+process.stdout.write('Akun admin tersimpan.\n');

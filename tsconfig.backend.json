@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","include":["next-env.d.ts","src/lib/backend/**/*.ts","src/app/api/**/*.ts"],"exclude":["node_modules","src/app/page.tsx","src/components/**/*.tsx"]}
