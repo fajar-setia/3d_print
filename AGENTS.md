@@ -33,11 +33,14 @@ Single Next.js 16 (App Router) + React 19 back-office app. SQLite via `node:sqli
 
 Feature-based. **Keep every file under ~300 lines** — the repo was refactored specifically to eliminate 1700-line files; do not recreate them.
 
-- `src/app/` — routes only, no business logic. `page.tsx` renders `features/dashboard/DashboardApp`; `api/[...path]/route.ts` is a single dispatcher that routes on the first path segment and delegates to `src/lib/backend/*`. Never grow the dispatcher.
-- `src/features/dashboard/` — all UI:
-  - `use-dashboard.ts` owns **all** state + API actions and exports `DashboardStore` (= `ReturnType<typeof useDashboard>`). Components take `store` as their single prop and destructure what they need. Do not add prop drilling or a context provider.
-  - `configs.ts` — declarative field/column config. Adding a CRUD entity = one config entry here; the generic list/form/table UI renders from it. Only sales, dashboard, reports, and settings are hand-coded sections.
-  - `sections/` screens, `modals/` dialogs, `charts/` chart widgets, `nav.ts` sidebar entries, `format.ts` date/currency helpers, `types.ts` shared types.
+- `src/app/` contains route entry points. The root page redirects to `/dashboard`. Each `src/app/(workspace)/<tab>/page.tsx` renders its matching page from `src/features/<tab>/`. For example, the Products route renders `features/products/ProductsPage.tsx`. The route group keeps URLs such as `/products`.
+- `src/app/(workspace)/layout.tsx` wraps the tab routes with `features/navigasi/WorkspaceLayout.tsx`. This layout handles the session gate, sidebar, topbar, and shared `<main>`. Navigation names and icons come from `navigasi/nav.ts`. The login form and session hook live in `features/auth/`.
+- Each tab owns its page, screen-specific state, actions, dialogs, and types in `src/features/<tab>/`. Place headings and action buttons in the feature page. Use a local hook when separating the logic makes the page easier to read. Pass state directly to that feature's components.
+  - `sales/` contains the transactions page, sales hook, modal, and sale item type. `settings/` owns profile loading and saving.
+  - `categories/`, `products/`, `materials/`, and `expenses/` each own a CRUD config and use the shared `EntityPage` and `useEntities`. Product filters and photo handling live in `products/`. Expense references and the cost-category modal live in `expenses/`.
+  - `dashboard/` and `reports/` use the shared summary hook and components. The report status filter, CSV export, and weekly sales table live in `reports/`.
+- `src/features/global/` contains reusable page headings, feedback, loading, formatting, and row helpers. `entities/` contains shared CRUD UI and logic. `summary/` contains the shared summary UI, charts, and data loading. Add a tab by creating its feature page, its route under `src/app/(workspace)/`, and its sidebar entry in `navigasi/nav.ts`.
+- `api/[...path]/route.ts` dispatches by its first path segment and delegates to `src/lib/backend/*`. Never grow the dispatcher.
 - `src/lib/client/api.ts` — the only fetch wrapper; throws `Error(message)` from `{error}` server responses.
 - `src/lib/backend/` — `http.ts` (validation, responses, `errorResponse`), `login.ts` (rate-limited), `reports.ts`, `sales.ts` (transactions + audit), `entities.ts` (generic CRUD), `settings.ts`, `db.ts`, `auth.ts`. Adding an endpoint = one function in the right module + one line in the dispatcher.
 - `db.ts` creates/alters schema on import (`CREATE TABLE IF NOT EXISTS` + one lazy `ALTER TABLE`). There is no migration tool; schema changes go there, defensively (must tolerate an existing DB).
@@ -48,7 +51,7 @@ Feature-based. **Keep every file under ~300 lines** — the repo was refactored 
 - API errors are always `{error: string}`. Non-GET requests run a same-origin CSRF check **before** auth. Login is rate-limited per username in `settings` rows prefixed `login:`; `GET /api/settings` must never expose those rows.
 - DELETE semantics: products/categories/expense-categories are archived (`active=0`), expenses/materials are hard-deleted, sales return 405 (cancel via PATCH).
 - Sales POST/PATCH wrap writes in `BEGIN IMMEDIATE`/`ROLLBACK` and record `sale_status_audit` rows — preserve that ordering.
-- Profit rule: expenses with `included_in_item_cost=1` or linked to cancelled sales are excluded (see comment in `reports.ts`); the explanatory copy in `SummarySection` mirrors it — update both together.
+- Profit rule: expenses with `included_in_item_cost=1` or linked to cancelled sales are excluded (see comment in `reports.ts`). The explanatory copy in `features/reports/ReportsPage.tsx` mirrors it. Update both together.
 
 ## Gotchas
 
