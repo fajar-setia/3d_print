@@ -61,14 +61,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         mobileOpen={mobileOpen}
         mobileClose={mobileClose}
         closeMenu={closeMenu}
-        username={session.user.username}
-        logout={() => {
-          setMobileOpen(false);
-          return session.logout();
-        }}
       />
       <div className="min-w-0 flex-1" inert={mobileOpen}>
         <Topbar
+          username={session.user.username}
+          logout={session.logout}
           pathname={pathname}
           collapsed={collapsed}
           toggleSidebar={() => setCollapsed((value) => !value)}

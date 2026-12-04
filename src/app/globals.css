@@ -12,13 +12,15 @@
   --color-ink: #1e1f26;
   --color-on-accent: #1e1f26;
   --color-muted: #6b7280;
-  --color-subtle: #9ca3af;
+  --color-subtle: #646b78;
   --color-eyebrow: #5c8d00;
   --color-loading: #6b7280;
 
   /* Sidebar Dark Charcoal & Menu Aktif Lime Green */
   --color-sidebar: #1e1f26;
   --color-sidebar-ink: #ffffff;
+  --color-on-dark: #ffffff;
+  --color-sidebar-hover: #2f313c;
   --color-sidebar-border: #2c2e38;
   --color-sidebar-caption: #9ca3af;
   --color-nav: #a1a5b7;
@@ -48,7 +50,7 @@
   --color-table-heading: #6b7280;
   --color-table-ink: #1e1f26;
   --color-search-border: #e5e7eb;
-  --color-search-icon: #9ca3af;
+  --color-search-icon: #646b78;
   --color-label: #374151;
   --color-input: #1e1f26;
   --color-input-border: #e5e7eb;
@@ -60,30 +62,48 @@
 
   /* Status & Badge */
   --color-active-status: #ebf9f1;
-  --color-active-status-ink: #1e9e63;
+  --color-active-status-ink: #14633e;
   --color-inactive-status-ink: #6b7280;
   --color-error: #fff1f2;
-  --color-error-ink: #e11d48;
+  --color-error-ink: #be123c;
   --color-success: #ebf9f1;
-  --color-success-ink: #1e9e63;
+  --color-success-ink: #14633e;
+  --color-warning: #fff3dc;
+  --color-warning-ink: #87510b;
+  --color-info: #e9f5fc;
+  --color-info-ink: #155b80;
+  --color-pending: #f1eeff;
+  --color-pending-ink: #5541ad;
 
   /* Grafik & Sorotan Metrik */
   --color-dialog-overlay: #1e1f2680;
   --color-highlight: #f4fce3;
-  --color-highlight-ink: #5c8d00;
+  --color-highlight-ink: #4c660d;
   --color-rank: #1e1f26;
   --color-metric-label: #6b7280;
-  --color-chart-label: #9ca3af;
+  --color-chart-label: #646b78;
   --color-chart-value: #1e1f26;
   --color-chart-bar: #1e1f26;
   --color-chart-track: #f3f4f6;
   --color-chart-progress: #cef17b;
   --color-metric-emphasis: #f4fce3;
-  --color-metric-negative: #e11d48;
+  --color-metric-negative: #be123c;
   --color-photo: #f6f7fb;
   --color-photo-border: #d1d5db;
   --color-photo-ink: #6b7280;
 
+  --color-dashboard-trend: #25624f;
+  --color-dashboard-trend-fill: #e7f3ed;
+  --color-dashboard-week-bar: #8bb4a4;
+  --color-dashboard-stock: #233b37;
+  --color-dashboard-stock-ink: #f5fbf7;
+  --color-dashboard-stock-muted: #ccded4;
+  --color-dashboard-stock-ready: #cef17b;
+  --color-dashboard-stock-empty: #ffcf9c;
+  --animate-dashboard-settle: dashboard-settle 220ms var(--ease-ui) both;
+  --animate-dashboard-comparison: dashboard-comparison 280ms var(--ease-ui) both;
+
+  --shadow-menu: 0 8px 24px #1e1f2620;
   --shadow-dialog: 0 25px 60px #1e1f2626;
   --inset-shadow-nav: none;
 
@@ -117,6 +137,16 @@
     from { opacity: 0.6; transform: scaleY(0.45); }
     to { opacity: 1; transform: scaleY(1); }
   }
+
+  @keyframes dashboard-settle {
+    from { opacity: 0.72; }
+    to { opacity: 1; }
+  }
+
+  @keyframes dashboard-comparison {
+    from { opacity: 0.7; transform: scaleX(0.94); }
+    to { opacity: 1; transform: scaleX(1); }
+  }
 }
 
 @layer base {
@@ -126,6 +156,11 @@
     color-scheme: light;
     color: var(--color-ink);
     background: var(--color-page);
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-on-accent);
   }
 
   button { cursor: pointer; }

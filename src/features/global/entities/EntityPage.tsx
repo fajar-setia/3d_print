@@ -1,4 +1,3 @@
-import { primaryButton } from "@/features/global/ui-classes";
 import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import PageFeedback from "../PageFeedback";
@@ -25,15 +24,26 @@ export default function EntityPage({
     <>
       <PageHeading
         title={config.title}
-        description={config.description ?? `Kelola data ${config.title.toLowerCase()} Anda.`}
+        description={
+          config.description ?? `Kelola data ${config.title.toLowerCase()} Anda.`
+        }
       >
-        <button className={`${primaryButton} mobile:whitespace-normal compact:justify-self-start`} onClick={() => startEdit()}>
-          <Plus size={18} />
-          Tambah {config.itemLabel ?? config.title}
+        <button
+          type="button"
+          onClick={() => startEdit()}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sidebar px-5 py-2.5 text-xs font-bold text-on-dark shadow-xs transition hover:bg-sidebar-hover mobile:whitespace-normal compact:justify-self-start"
+        >
+          <Plus size={16} />
+          <span>Tambah {config.itemLabel ?? config.title}</span>
         </button>
       </PageHeading>
       <PageFeedback error={error} notice={notice} />
-      <EntityListSection store={store} rows={rows} toolbar={toolbar} rowActions={rowActions} />
+      <EntityListSection
+        store={store}
+        rows={rows}
+        toolbar={toolbar}
+        rowActions={rowActions}
+      />
       {editing && <EntityModal store={store} />}
     </>
   );

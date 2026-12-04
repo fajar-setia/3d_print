@@ -6,6 +6,7 @@ export type FieldInputProps = {
   value: unknown;
   onChange: (value: string) => void;
   references?: Row[];
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export type Field = {

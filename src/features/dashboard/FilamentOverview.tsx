@@ -1,58 +1,36 @@
 import Link from "next/link";
-import { ArrowUpRight, Layers3 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Summary } from "@/features/global/summary/types";
 
-export default function FilamentOverview({
-  stock,
-}: {
-  stock: Summary["filament_stock"];
-}) {
+export default function FilamentOverview({ stock }: { stock: Summary["filament_stock"] }) {
   const outOfStock = Math.max(0, stock.material_count - stock.in_stock);
+  const availability = stock.material_count > 0
+    ? stock.in_stock / stock.material_count * 100
+    : 0;
 
   return (
-    <section
-      className="relative overflow-hidden rounded-3xl bg-[#1E1F26] p-5 text-white shadow-sm"
-      aria-label="Ketersediaan filament"
-    >
-      {/* Aksen Dekoratif Latar Belakang */}
-      <div className="pointer-events-none absolute -top-8 -right-8 size-32 rounded-full bg-[#CEF17B]/10 blur-xl" />
-
-      <div className="mb-3 flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#CEF17B]">
-          <Layers3 size={13} /> Inventaris Material
-        </span>
-        <span className="text-xs text-gray-400">
-          {stock.material_count} jenis
-        </span>
+    <section className="min-w-0 rounded-2xl bg-dashboard-stock p-4 text-dashboard-stock-ink motion-safe:animate-dashboard-settle sm:p-5" aria-labelledby="dashboard-stock-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="dashboard-stock-title" className="text-base">Stok filament</h2>
+        <Link href="/materials" className="group inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-dashboard-stock-ready hover:underline focus-visible:outline-dashboard-stock-ready">
+          Lihat stok <ArrowRight size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+        </Link>
       </div>
-
-      <h2 className="text-xl font-bold tracking-tight">Stok Filament</h2>
-      <p className="mt-1 text-xs leading-relaxed text-gray-400">
-        Pantau ketersediaan gulungan PLA, PETG, dan ABS sebelum memulai antrean cetak.
-      </p>
-
-      {/* Statistik Tersedia vs Habis */}
-      <div className="my-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-white/5 p-3 tabular-nums">
+      {stock.material_count > 0 && (
+        <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-dashboard-stock-empty motion-safe:animate-dashboard-comparison" aria-hidden="true">
+          <span className="bg-dashboard-stock-ready" style={{ width: `${availability}%` }} />
+        </div>
+      )}
+      <dl className="mt-4 grid grid-cols-2 gap-3 tabular-nums">
         <div>
-          <span className="block text-[11px] text-gray-400">Tersedia</span>
-          <span className="text-lg font-bold text-[#CEF17B]">
-            {stock.in_stock} <small className="text-xs font-normal text-gray-300">roll</small>
-          </span>
+          <dt className="text-xs text-dashboard-stock-muted">Jenis tersedia</dt>
+          <dd className="text-2xl font-bold text-dashboard-stock-ready">{stock.in_stock}</dd>
         </div>
-        <div className="border-l border-white/10 pl-3">
-          <span className="block text-[11px] text-gray-400">Habis</span>
-          <span className="text-lg font-bold text-rose-400">
-            {outOfStock} <small className="text-xs font-normal text-gray-300">roll</small>
-          </span>
+        <div>
+          <dt className="text-xs text-dashboard-stock-muted">Jenis habis</dt>
+          <dd className="text-2xl font-bold text-dashboard-stock-empty">{outOfStock}</dd>
         </div>
-      </div>
-
-      <Link
-        href="/materials"
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#CEF17B] px-4 py-2.5 text-xs font-bold text-[#1E1F26] transition hover:brightness-95"
-      >
-        Kelola Stok Filament <ArrowUpRight size={15} />
-      </Link>
+      </dl>
     </section>
   );
 }

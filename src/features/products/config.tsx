@@ -1,5 +1,5 @@
 import type { EntityConfig } from "@/features/global/entities/types";
-import ProductPhotoInput from "./ProductPhotoInput";
+import PhotoInput from "@/features/global/entities/PhotoInput";
 
 export const productsConfig: EntityConfig = {
   title: "Data Produk",
@@ -11,7 +11,7 @@ export const productsConfig: EntityConfig = {
     { key: "sku", label: "SKU" },
     { key: "category_id", label: "Kategori", type: "reference" },
     { key: "description", label: "Deskripsi", type: "textarea" },
-    { key: "image_url", label: "Foto produk", component: ProductPhotoInput },
+    { key: "image_url", label: "Foto produk", component: PhotoInput },
     { key: "price", label: "Harga jual", type: "number", required: true },
     {
       key: "production_cost",

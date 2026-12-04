@@ -1,6 +1,6 @@
 import sidebarLogo from "@/assets/logo/logo_putih.jpeg";
 import { iconButton } from "@/features/global/ui-classes";
-import { ArrowUpRight, Calculator, LogOut, X } from "lucide-react";
+import { ArrowUpRight, Calculator, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Ref } from "react";
@@ -12,18 +12,16 @@ export default function Sidebar({
   mobileOpen,
   mobileClose,
   closeMenu,
-  username,
-  logout,
 }: {
   pathname: string;
   collapsed: boolean;
   mobileOpen: boolean;
   mobileClose: Ref<HTMLButtonElement>;
   closeMenu: () => void;
-  username: string;
-  logout: () => Promise<void>;
 }) {
-  const labelVisibility = collapsed ? "hidden mobile:block" : "motion-safe:animate-sidebar-label";
+  const labelVisibility = collapsed
+    ? "hidden mobile:block"
+    : "motion-safe:animate-sidebar-label";
   const activePath = pathname === "/categories" ? "/products" : pathname;
 
   return (
@@ -56,7 +54,7 @@ export default function Sidebar({
           <button
             ref={mobileClose}
             type="button"
-            className={`${iconButton} absolute right-2 hidden! text-white hover:bg-white/10 mobile:inline-grid!`}
+            className={`${iconButton} absolute right-2 hidden! text-sidebar-ink! hover:bg-sidebar-hover! mobile:inline-grid!`}
             aria-label="Tutup menu"
             onClick={closeMenu}
           >
@@ -64,74 +62,55 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Navigation Links: Lebih rapat (gap-1, py-2) agar muat 1 layar tanpa scroll */}
         <nav
-          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3.5 pt-2.5 pb-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Navigasi utama"
         >
-          {nav.map(([id, label, Icon]) => (
+          {nav.filter(([id]) => id !== "hpp").map(([id, label, Icon]) => (
             <Link
               key={id}
               href={`/${id}`}
-              className={`flex min-h-9.5 items-center gap-3 rounded-xl py-2 text-[13px] font-semibold text-nav hover:bg-white/8 hover:text-white motion-safe:transition-all motion-safe:duration-150 aria-[current]:bg-nav-active aria-[current]:font-bold aria-[current]:text-nav-active-ink aria-[current]:shadow-xs mobile:justify-start mobile:px-3.5 ${collapsed ? "justify-center px-0" : "px-3.5"}`}
+              className={`flex min-h-11 shrink-0 items-center gap-3.5 rounded-xl py-2.5 text-sm font-semibold text-nav hover:bg-sidebar-hover hover:text-sidebar-ink motion-safe:transition-colors motion-safe:duration-150 aria-[current]:bg-nav-active aria-[current]:font-bold aria-[current]:text-nav-active-ink mobile:justify-start mobile:px-4 ${collapsed ? "justify-center px-0" : "px-4"}`}
               aria-label={label}
-              aria-current={pathname === `/${id}` ? "page" : activePath === `/${id}` ? "location" : undefined}
+              aria-current={
+                pathname === `/${id}`
+                  ? "page"
+                  : activePath === `/${id}`
+                    ? "location"
+                    : undefined
+              }
               title={collapsed ? label : undefined}
               onNavigate={() => {
                 if (mobileOpen) closeMenu();
               }}
             >
-              <Icon size={18} className="shrink-0" aria-hidden="true" />
+              <Icon size={20} className="shrink-0" aria-hidden="true" />
               <span className={`truncate ${labelVisibility}`}>{label}</span>
             </Link>
           ))}
-        </nav>
 
-        {/* Kartu Aksi Cepat Kalkulator HPP (Versi Compact Horizontal) */}
-        {!collapsed && (
           <Link
             href="/hpp"
+            aria-label="Estimasi HPP"
+            aria-current={pathname === "/hpp" ? "page" : undefined}
+            title={collapsed ? "Estimasi HPP" : undefined}
             onNavigate={() => {
               if (mobileOpen) closeMenu();
             }}
-            className="group mx-3.5 mb-2.5 flex items-center gap-2.5 rounded-2xl bg-[#CEF17B] p-2.5 text-[#1E1F26] transition hover:brightness-95 mobile:flex"
+            className={`group mt-auto flex min-h-11 shrink-0 items-center gap-3 rounded-2xl bg-primary text-on-accent shadow-xs hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-150 ${collapsed ? "justify-center p-1.5 mobile:justify-start mobile:p-3.5" : "p-3.5"}`}
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[#1E1F26] text-[#CEF17B]">
-              <Calculator size={16} />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar text-primary">
+              <Calculator size={20} aria-hidden="true" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="mb-0 truncate text-xs font-extrabold leading-tight">
-                Estimasi HPP
-              </p>
-              <p className="mb-0 truncate text-[10px] font-medium text-[#1E1F26]/75">
-                Hitung biaya & waktu
-              </p>
-            </div>
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[#1E1F26] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-              <ArrowUpRight size={13} />
+            <span className={`min-w-0 flex-1 ${labelVisibility}`}>
+              <span className="block truncate text-sm font-extrabold leading-tight">Estimasi HPP</span>
+              <span className="mt-0.5 block truncate text-xs font-medium text-on-accent/80">Hitung biaya &amp; waktu</span>
+            </span>
+            <span className={`grid size-7 shrink-0 place-items-center rounded-full bg-surface text-on-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 ${collapsed ? "hidden mobile:grid" : ""}`}>
+              <ArrowUpRight size={15} aria-hidden="true" />
             </span>
           </Link>
-        )}
-
-        {/* User Profile & Logout */}
-        <div className={`flex shrink-0 items-center gap-2.5 border-t border-sidebar-border px-3.5 py-2.5 mobile:justify-start ${collapsed ? "justify-center" : ""}`}>
-          <div className={`size-8 shrink-0 items-center justify-center rounded-full bg-[#CEF17B] text-xs font-extrabold text-[#1E1F26] ${collapsed ? "hidden mobile:flex" : "flex"}`}>
-            {(username || "A").slice(0, 1).toUpperCase()}
-          </div>
-          <div className={`min-w-0 flex-1 ${labelVisibility}`}>
-            <strong className="block truncate text-xs font-bold text-white">{username || "Admin"}</strong>
-            <small className="block text-[10px] text-sidebar-caption">Administrator</small>
-          </div>
-          <button
-            type="button"
-            className="grid size-8 shrink-0 place-items-center rounded-xl text-nav transition hover:bg-white/10 hover:text-white"
-            aria-label="Keluar"
-            title="Keluar"
-            onClick={logout}
-          >
-            <LogOut size={17} />
-          </button>
-        </div>
+        </nav>
       </aside>
 
       <button

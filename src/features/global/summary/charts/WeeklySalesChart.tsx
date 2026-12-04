@@ -1,3 +1,4 @@
+import { chartPanel } from "@/features/global/ui-classes";
 import { formatDate, rupiah } from "@/features/global/format";
 import type { Row } from "@/features/global/types";
 
@@ -13,18 +14,17 @@ export default function WeeklySalesChart({ rows }: { rows: Row[] }) {
   const line = coordinates.map((point) => `${point.x},${point.y}`).join(" ");
 
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-2xs">
+    <section className={chartPanel}>
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-base font-bold text-[#1E1F26]">Tren Mingguan</h2>
-        <span className="rounded-full bg-[#F4FCE3] px-2.5 py-0.5 text-[11px] font-bold text-[#5C8D00]">
-          {rupiah(peak)}
+        <h2 className="text-base font-bold text-ink">Omzet mingguan</h2>
+        <span className="text-xs font-semibold tabular-nums text-muted">
+          Puncak {rupiah(peak)}
         </span>
       </div>
-      <p className="mb-3 text-[11px] text-gray-400">Puncak omzet mingguan</p>
 
       {points.length ? (
         <>
-          <div className="h-[130px] w-full overflow-hidden rounded-2xl bg-[#F6F7FB] p-2">
+          <div className="h-[130px] w-full overflow-hidden rounded-2xl bg-control p-2">
             <svg
               className="block size-full"
               viewBox="0 0 100 100"
@@ -41,14 +41,14 @@ export default function WeeklySalesChart({ rows }: { rows: Row[] }) {
                 y1="84"
                 x2="92"
                 y2="84"
-                stroke="#E5E7EB"
+                className="stroke-divider"
                 strokeWidth="0.8"
                 strokeDasharray="2 2"
               />
               <polyline
                 points={line}
                 fill="none"
-                stroke="#1E1F26"
+                className="stroke-chart-bar"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -60,21 +60,20 @@ export default function WeeklySalesChart({ rows }: { rows: Row[] }) {
                   cx={point.x}
                   cy={point.y}
                   r="2.8"
-                  fill="#CEF17B"
-                  stroke="#1E1F26"
+                  className="fill-chart-progress stroke-chart-bar"
                   strokeWidth="1.5"
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
             </svg>
           </div>
-          <div className="mt-2.5 flex justify-between text-[11px] font-medium text-gray-400">
+          <div className="mt-2.5 flex justify-between text-[11px] font-medium text-muted">
             <span>{formatDate(points[0].week_start)}</span>
             <span>{formatDate(points[points.length - 1].week_start)}</span>
           </div>
         </>
       ) : (
-        <p className="py-6 text-center text-xs text-gray-400">
+        <p className="py-6 text-center text-xs text-muted">
           Belum ada penjualan mingguan.
         </p>
       )}

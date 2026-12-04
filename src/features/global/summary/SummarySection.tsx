@@ -6,14 +6,7 @@ import WeeklySalesChart from "./charts/WeeklySalesChart";
 import { formatDate, rupiah, statusLabel, today } from "@/features/global/format";
 import type { Row } from "@/features/global/types";
 import type { SummaryStore } from "./use-summary";
-import { Calendar, ReceiptText, Plus } from "lucide-react";
-
-const ROW_ICON_COLORS = [
-  "bg-[#F1EEFF] text-[#6B5CE7]",
-  "bg-[#EBF9F1] text-[#1E9E63]",
-  "bg-[#FFF3E8] text-[#E67E22]",
-  "bg-[#F4FCE3] text-[#5C8D00]",
-];
+import { card, activeBadge, inactiveBadge } from "@/features/global/ui-classes";
 
 export default function SummarySection({
   store,
@@ -21,6 +14,9 @@ export default function SummarySection({
   sales,
   toolbar,
   rightTopSlot,
+  overview,
+  dailyChart,
+  weeklyChart,
   children,
 }: {
   store: SummaryStore;
@@ -28,27 +24,31 @@ export default function SummarySection({
   sales: Row[];
   toolbar?: ReactNode;
   rightTopSlot?: ReactNode;
+  overview?: ReactNode;
+  dailyChart?: ReactNode;
+  weeklyChart?: ReactNode;
   children?: ReactNode;
 }) {
   const { summary, loading, period, setPeriod } = store;
 
   return (
     <>
-      {/* Filter Bar Bergaya Pill Bersih */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-2xs">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-panel-border bg-surface p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#F6F7FB] px-3 py-1.5 text-xs font-medium text-gray-600">
-            <Calendar size={14} className="text-gray-400" />
+          <div className="flex items-center gap-1.5 rounded-xl bg-control px-3 py-1.5 text-xs font-medium text-muted">
+
             <input
-              className="bg-transparent font-semibold text-[#1E1F26] outline-none"
+              className="min-w-0 bg-transparent font-semibold text-ink"
               type="date"
+              aria-label="Dari tanggal"
               value={period.from}
               onChange={(e) => setPeriod({ ...period, from: e.target.value })}
             />
-            <span className="text-gray-400">—</span>
+            <span className="text-muted">—</span>
             <input
-              className="bg-transparent font-semibold text-[#1E1F26] outline-none"
+              className="min-w-0 bg-transparent font-semibold text-ink"
               type="date"
+              aria-label="Sampai tanggal"
               value={period.to}
               onChange={(e) => setPeriod({ ...period, to: e.target.value })}
             />
@@ -64,8 +64,8 @@ export default function SummarySection({
             {
               label: "7 hari",
               action: () => {
-                const d = new Date();
-                d.setDate(d.getDate() - 6);
+                const d = new Date(today() + "T12:00:00+07:00");
+                d.setUTCDate(d.getUTCDate() - 6);
                 setPeriod({ from: d.toISOString().slice(0, 10), to: today() });
               },
             },
@@ -88,7 +88,7 @@ export default function SummarySection({
               key={btn.label}
               type="button"
               onClick={btn.action}
-              className="rounded-full bg-[#F6F7FB] px-3.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-[#CEF17B] hover:text-[#1E1F26]"
+              className="min-h-9 rounded-md bg-control px-3 mobile:min-h-11 text-xs font-semibold text-muted transition hover:bg-primary hover:text-ink"
             >
               {btn.label}
             </button>
@@ -98,92 +98,53 @@ export default function SummarySection({
       </div>
 
       {loading && !summary ? (
-        <div className="rounded-3xl bg-white p-8 text-center text-sm text-gray-500">
-          Memuat laporan studio...
+        <div className="rounded-xl border border-panel-border bg-surface p-6 text-sm text-muted">
+          Memuat ringkasan…
         </div>
       ) : summary ? (
-        /* Grid Utama 2 Kolom ala Eduplex */
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
-          {/* KOLOM KIRI: Metrik Keuangan, Grafik Aktivitas Harian, & Transaksi Terbaru */}
-          <div className="min-w-0 space-y-6">
-            <SummaryMetrics summary={summary} />
+        <>
+          {overview}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0 space-y-6">
+              {!overview && <SummaryMetrics summary={summary} />}
 
-            <DailySalesChart rows={summary.daily_sales ?? []} />
+              {dailyChart ?? <DailySalesChart rows={summary.daily_sales ?? []} />}
 
-            {/* Daftar Transaksi Terbaru (Gaya "Course You're Taking") */}
-            <section>
-              <div className="mb-3.5 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-[#1E1F26]">{salesTitle}</h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-600 shadow-2xs">
-                  {sales.length} order
-                </span>
-              </div>
-
-              {sales.length ? (
-                <div className="space-y-3">
-                  {sales.map((r, i) => {
-                    const isCancelled = r.order_status === "cancelled";
-                    return (
-                      <div
-                        key={i}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-2xs transition hover:shadow-sm"
-                      >
-                        <div className="flex min-w-0 items-center gap-3.5">
-                          <div
-                            className={`grid size-11 shrink-0 place-items-center rounded-xl ${
-                              ROW_ICON_COLORS[i % ROW_ICON_COLORS.length]
-                            }`}
-                          >
-                            <ReceiptText size={20} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#1E1F26]">
-                              {String(r.customer_name || "Pelanggan Umum")}
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              #{String(r.number)} • {formatDate(r.date)}
-                            </p>
-                          </div>
+              <section className={`${card} px-4`}>
+                <h2 className="py-4 text-base">{salesTitle}</h2>
+                {sales.length ? (
+                  <ul className="divide-y divide-divider border-t border-divider">
+                    {sales.map((sale) => (
+                      <li key={String(sale.id ?? sale.number)} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                        <div className="min-w-0 flex-1 basis-36">
+                          <p className="mb-0 truncate text-sm font-semibold">
+                            {String(sale.customer_name || "Pelanggan umum")}
+                          </p>
+                          <p className="mb-0 break-words text-xs text-muted">
+                            {String(sale.number)} / {formatDate(sale.date)}
+                          </p>
                         </div>
+                        <span className="text-sm font-semibold tabular-nums">{rupiah(sale.total)}</span>
+                        <span className={sale.order_status === "completed" ? activeBadge : inactiveBadge}>
+                          {statusLabel(String(sale.order_status))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mb-0 border-t border-divider py-5 text-sm text-muted">Belum ada transaksi pada periode ini.</p>
+                )}
+              </section>
+              {children}
+            </div>
 
-                        <div className="flex items-center gap-5 sm:gap-8">
-                          <div className="text-right tabular-nums">
-                            <span className="block text-[11px] text-gray-400">Total</span>
-                            <span className="text-sm font-bold text-[#1E1F26]">
-                              {rupiah(r.total)}
-                            </span>
-                          </div>
-
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              isCancelled
-                                ? "bg-rose-50 text-rose-600"
-                                : "bg-[#EBF9F1] text-[#1E9E63]"
-                            }`}
-                          >
-                            {statusLabel(String(r.order_status))}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-white p-6 text-center text-sm text-gray-400">
-                  Belum ada transaksi pada periode ini.
-                </div>
-              )}
-            </section>
-            {children}
+            <aside className="min-w-0 space-y-6">
+              {rightTopSlot}
+              {weeklyChart ?? <WeeklySalesChart rows={summary.weekly_sales ?? []} />}
+              <TopProductsChart rows={summary.top_products ?? []} />
+            </aside>
           </div>
-
-          {/* KOLOM KANAN: Stok Filament, Tren Mingguan, & Produk Terlaris */}
-          <aside className="space-y-6">
-            {rightTopSlot}
-            <WeeklySalesChart rows={summary.weekly_sales ?? []} />
-            <TopProductsChart rows={summary.top_products ?? []} />
-          </aside>
-        </div>
+        </>
       ) : null}
     </>
   );

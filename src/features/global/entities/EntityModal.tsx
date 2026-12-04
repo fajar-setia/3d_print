@@ -11,6 +11,7 @@ import {
   modalHeader,
   modalTitle,
 } from "@/features/global/ui-classes";
+import { useRef, useState } from "react";
 import { Save, X } from "lucide-react";
 import FieldInput from "./FieldInput";
 import type { EntityStore } from "./use-entities";
@@ -26,6 +27,8 @@ export default function EntityModal({ store }: { store: EntityStore }) {
     setEditing,
     references,
   } = store;
+  const busyFields = useRef(new Set<string>());
+  const [uploading, setUploading] = useState(false);
   return (
     <div
       className={modalBackdrop}
@@ -54,23 +57,35 @@ export default function EntityModal({ store }: { store: EntityStore }) {
             <X />
           </button>
         </div>
-        <form onSubmit={saveEntity}>
+        <form onSubmit={(event) => {
+          if (busyFields.current.size) {
+            event.preventDefault();
+            return;
+          }
+          void saveEntity(event);
+        }}>
           <div className={formGrid}>
             {config.fields.map((f) => {
               const Input = f.component ?? FieldInput;
+              const FieldWrapper = f.component ? "div" : "label";
               return (
-                <label
+                <FieldWrapper
                   key={f.key}
-                  className={`${fieldLabel} ${f.type === "checkbox" ? "col-span-full grid-cols-[1fr_22px] items-center gap-x-2.5" : "has-[textarea]:col-span-full"}`}
+                  className={`${fieldLabel} ${f.type === "checkbox" ? "col-span-full grid-cols-[1fr_22px] items-center gap-x-2.5" : f.component ? "col-span-full" : "has-[textarea]:col-span-full"}`}
                 >
                   {f.label}
                   <Input
                     field={f}
                     value={form[f.key]}
-                    onChange={(v) => setForm({ ...form, [f.key]: v })}
+                    onChange={(v) => setForm((previous) => ({ ...previous, [f.key]: v }))}
                     references={references[f.key]}
+                    onBusyChange={(busy) => {
+                      if (busy) busyFields.current.add(f.key);
+                      else busyFields.current.delete(f.key);
+                      setUploading(busyFields.current.size > 0);
+                    }}
                   />
-                </label>
+                </FieldWrapper>
               );
             })}
           </div>
@@ -82,7 +97,7 @@ export default function EntityModal({ store }: { store: EntityStore }) {
             >
               Batal
             </button>
-            <button className={primaryButton} disabled={loading}>
+            <button className={primaryButton} disabled={loading || uploading}>
               <Save size={17} />
               Simpan
             </button>

@@ -28,7 +28,11 @@ const values = (type:string,b:Obj) => {
     if(category_id && !get('SELECT id FROM expense_categories WHERE id=?',category_id)) throw Error('Kategori biaya tidak ditemukan');
     if(sale_id && !get('SELECT id FROM sales WHERE id=?',sale_id)) throw Error('Penjualan tidak ditemukan');
     if(product_id && !get('SELECT id FROM products WHERE id=?',product_id)) throw Error('Produk tidak ditemukan');
-    return {date:d,category_id,description:str(b.description,2000),amount,sale_id,product_id,included_in_item_cost:b.included_in_item_cost===true?1:0,notes};
+    const image_url = str(b.image_url, 1000) || null;
+    if (image_url && !/^\/api\/product-image\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(image_url)) {
+      throw Error('Foto bukti pengeluaran tidak valid');
+    }
+    return {date:d,category_id,description:str(b.description,2000),amount,sale_id,product_id,included_in_item_cost:b.included_in_item_cost===true?1:0,notes,...(Object.hasOwn(b,'image_url') ? {image_url} : {})};
   }
   throw Error('Jenis data tidak dikenal');
 };

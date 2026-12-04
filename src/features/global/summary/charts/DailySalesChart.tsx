@@ -1,84 +1,42 @@
 import { formatDate, rupiah } from "@/features/global/format";
 import type { Row } from "@/features/global/types";
-import { ArrowUpRight } from "lucide-react";
+import { chartPanel } from "@/features/global/ui-classes";
 
 export default function DailySalesChart({ rows }: { rows: Row[] }) {
   const points = rows.slice(-12);
-  const revenues = points.map((row) => Number(row.revenue) || 0);
-  const max = Math.max(1, ...revenues);
-  const peakIndex = revenues.indexOf(Math.max(...revenues));
+  const peak = Math.max(0, ...points.map((row) => Number(row.revenue)));
+  const max = Math.max(1, peak);
 
   return (
-    <section className="rounded-3xl bg-white p-6 shadow-2xs">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-[#1E1F26]">Aktivitas Penjualan Harian</h2>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
-            <span className="inline-flex items-center gap-0.5 rounded-md bg-[#F4FCE3] px-1.5 py-0.5 font-bold text-[#5C8D00]">
-              <ArrowUpRight size={13} /> Puncak
-            </span>
-            <span>{rupiah(Math.max(0, ...revenues))} dalam 1 hari</span>
-          </p>
-        </div>
-
-        <span className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-600">
-          {points.length} hari terakhir
-        </span>
+    <section className={chartPanel}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base">Omzet harian</h2>
+        {points.length > 0 && <p className="mb-0 text-sm text-muted">Tertinggi {rupiah(peak)}</p>}
       </div>
-
       {points.length ? (
-        <div
-          className="relative flex h-52 items-end justify-between gap-2 border-b border-dashed border-gray-200 px-2 pt-10 pb-2"
-          role="list"
-          aria-label="Omzet per hari"
-        >
-          {points.map((row, index) => {
-            const val = Number(row.revenue) || 0;
-            const heightPct = Math.max(8, (val / max) * 100);
-            const isPeak = index === peakIndex && val > 0;
-
+        <ul className="flex h-44 gap-1 border-b border-divider sm:gap-2" aria-label="Omzet per tanggal">
+          {points.map((row) => {
+            const date = String(row.date);
+            const revenue = Number(row.revenue);
+            const label = `${formatDate(date)}: ${rupiah(revenue)}`;
             return (
-              <div
-                className="group relative flex h-full flex-1 flex-col items-center justify-end"
-                role="listitem"
-                key={String(row.date)}
-                aria-label={`${formatDate(row.date)}: ${rupiah(row.revenue)}`}
-              >
-                {/* Tooltip Gelap Ala Referensi */}
-                <div
-                  className={`pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-xl bg-[#1E1F26] px-2.5 py-1.5 text-[10px] font-medium text-white shadow-md transition-opacity ${
-                    isPeak ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                  }`}
-                >
-                  <span className="block font-bold text-[#CEF17B]">
-                    {rupiah(val)}
-                  </span>
-                  <span className="text-[9px] text-gray-300">
-                    {formatDate(row.date)}
-                  </span>
+              <li key={date} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={label}>
+                <span className="sr-only">{label}</span>
+                <div className="flex w-full flex-1 items-end justify-center" aria-hidden="true">
+                  <div
+                    className={`w-full max-w-9 rounded-t-sm ${revenue === peak && peak > 0 ? "bg-chart-progress" : "bg-chart-bar"}`}
+                    style={{ height: `${revenue / max * 100}%` }}
+                  />
                 </div>
-
-                {/* Batang Vertikal Ramping */}
-                <div
-                  className={`w-2 rounded-full transition-all duration-300 sm:w-2.5 ${
-                    isPeak
-                      ? "bg-[#CEF17B] ring-4 ring-[#CEF17B]/25"
-                      : "bg-[#1E1F26] group-hover:bg-[#6B5CE7]"
-                  }`}
-                  style={{ height: `${heightPct}%` }}
-                />
-
-                <small className="mt-3 text-[10px] font-medium text-gray-400">
-                  {String(row.date).slice(8, 10)}
-                </small>
-              </div>
+                <span aria-hidden="true" className="w-full text-center text-xs tabular-nums text-chart-label">
+                  {date.slice(8)}
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       ) : (
-        <p className="py-8 text-center text-sm text-gray-400">
-          Belum ada penjualan pada periode ini.
-        </p>
+        <p className="mb-0 py-5 text-sm text-muted">Belum ada penjualan pada periode ini.</p>
       )}
     </section>
   );
