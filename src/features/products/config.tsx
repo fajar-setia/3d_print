@@ -2,7 +2,9 @@ import type { EntityConfig } from "@/features/global/entities/types";
 import ProductPhotoInput from "./ProductPhotoInput";
 
 export const productsConfig: EntityConfig = {
-  title: "Produk",
+  title: "Data Produk",
+  description: "Kelola produk 3D print, harga jual, dan HPP per produk.",
+  itemLabel: "Produk",
   endpoint: "products",
   fields: [
     { key: "name", label: "Nama produk", required: true },
@@ -13,7 +15,7 @@ export const productsConfig: EntityConfig = {
     { key: "price", label: "Harga jual", type: "number", required: true },
     {
       key: "production_cost",
-      label: "Estimasi biaya produksi",
+      label: "HPP per unit",
       type: "number",
     },
     {
@@ -41,7 +43,8 @@ export const productsConfig: EntityConfig = {
     ["name", "Produk"],
     ["sku", "SKU"],
     ["category_id", "Kategori"],
-    ["price", "Harga"],
+    ["price", "Harga jual"],
+    ["production_cost", "HPP/unit"],
     ["active", "Status"],
   ],
 };

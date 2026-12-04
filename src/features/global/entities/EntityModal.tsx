@@ -37,13 +37,13 @@ export default function EntityModal({ store }: { store: EntityStore }) {
         className={`${modal} max-w-[600px]`}
         role="dialog"
         aria-modal="true"
-        aria-label={(editing?.id ? "Ubah " : "Tambah ") + config.title}
+        aria-label={(editing?.id ? "Ubah " : "Tambah ") + (config.itemLabel ?? config.title)}
       >
         <div className={modalHeader}>
           <div>
             <p className={eyebrow}>DATA MASTER</p>
             <h2 className={modalTitle}>
-              {editing?.id ? "Ubah" : "Tambah"} {config.title}
+              {editing?.id ? "Ubah" : "Tambah"} {config.itemLabel ?? config.title}
             </h2>
           </div>
           <button

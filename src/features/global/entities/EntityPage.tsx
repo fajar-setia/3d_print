@@ -12,10 +12,12 @@ export default function EntityPage({
   store,
   rows = store.filtered,
   toolbar,
+  rowActions,
 }: {
   store: EntityStore;
   rows?: Row[];
   toolbar?: ReactNode;
+  rowActions?: (row: Row) => ReactNode;
 }) {
   const { config, startEdit, editing, error, notice } = store;
 
@@ -23,15 +25,15 @@ export default function EntityPage({
     <>
       <PageHeading
         title={config.title}
-        description={`Kelola data ${config.title.toLowerCase()} Anda.`}
+        description={config.description ?? `Kelola data ${config.title.toLowerCase()} Anda.`}
       >
         <button className={`${primaryButton} mobile:whitespace-normal compact:justify-self-start`} onClick={() => startEdit()}>
           <Plus size={18} />
-          Tambah {config.title}
+          Tambah {config.itemLabel ?? config.title}
         </button>
       </PageHeading>
       <PageFeedback error={error} notice={notice} />
-      <EntityListSection store={store} rows={rows} toolbar={toolbar} />
+      <EntityListSection store={store} rows={rows} toolbar={toolbar} rowActions={rowActions} />
       {editing && <EntityModal store={store} />}
     </>
   );

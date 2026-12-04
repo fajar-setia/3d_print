@@ -5,119 +5,136 @@
 @custom-variant compact (@media (max-width: 520px));
 
 @theme {
-  --color-page: #f5f7fb;
-  --color-surface: #fff;
-  --color-ink: #17233c;
-  --color-muted: #76839a;
-  --color-subtle: #8995a8;
-  --color-eyebrow: #6376aa;
-  --color-loading: #71809a;
+  /* Latar & Teks Utama (Light Mode Modern) */
+  --color-page: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-control: #f6f7fb;
+  --color-ink: #1e1f26;
+  --color-on-accent: #1e1f26;
+  --color-muted: #6b7280;
+  --color-subtle: #9ca3af;
+  --color-eyebrow: #5c8d00;
+  --color-loading: #6b7280;
 
-  --color-sidebar: #111c35;
-  --color-sidebar-ink: #dbe4f7;
-  --color-sidebar-border: #263653;
-  --color-sidebar-caption: #8c9ab7;
-  --color-nav: #aab7d1;
-  --color-nav-active: #27375a;
-  --color-nav-indicator: #858cff;
-  --color-sidebar-action: #adbad2;
-  --color-avatar: #384b78;
-  --color-mobile-overlay: #08162ba8;
-  --color-breadcrumb: #9ba7b8;
-  --color-topbar-border: #e7ebf2;
+  /* Sidebar Dark Charcoal & Menu Aktif Lime Green */
+  --color-sidebar: #1e1f26;
+  --color-sidebar-ink: #ffffff;
+  --color-sidebar-border: #2c2e38;
+  --color-sidebar-caption: #9ca3af;
+  --color-nav: #a1a5b7;
+  --color-nav-active: #cef17b;
+  --color-nav-active-ink: #1e1f26;
+  --color-nav-indicator: transparent;
+  --color-avatar: #cef17b;
+  --color-mobile-overlay: #1e1f2699;
+  --color-topbar-border: #ebedf3;
 
-  --color-brand: #6d73ed;
-  --color-primary: #6268e9;
-  --color-primary-hover: #5057d9;
-  --color-secondary: #eef1f7;
-  --color-secondary-ink: #24304b;
-  --color-icon: #65728c;
-  --color-icon-hover: #edf0f6;
-  --color-danger: #d24b5b;
-  --color-danger-ink: #b42318;
+  /* Aksi & Tombol */
+  --color-primary: #cef17b;
+  --color-primary-pressed: #bfe665;
+  --color-primary-hover: #d8f593;
+  --color-secondary: #f6f7fb;
+  --color-secondary-ink: #1e1f26;
+  --color-icon: #6b7280;
+  --color-icon-hover: #f3f4f6;
+  --color-danger: #e11d48;
+  --color-danger-ink: #be123c;
 
-  --color-panel-border: #e5eaf1;
-  --color-divider: #edf0f4;
-  --color-form-divider: #edf0f5;
-  --color-surface-muted: #f8f9fc;
-  --color-table-heading: #8b97aa;
-  --color-table-ink: #34415b;
-  --color-search-border: #e6eaf1;
-  --color-search-icon: #96a1b2;
-  --color-label: #4b5a73;
-  --color-input: #22304a;
-  --color-input-border: #dce2ec;
-  --color-input-focus: #757cf0;
-  --color-input-ring: #747bf022;
-  --color-period-label: #68768d;
-  --color-period-button: #f1f3fa;
-  --color-period-ink: #52617b;
+  /* Tabel, Form & Filter */
+  --color-panel-border: #ebedf3;
+  --color-divider: #ebedf3;
+  --color-form-divider: #ebedf3;
+  --color-surface-muted: #f6f7fb;
+  --color-table-heading: #6b7280;
+  --color-table-ink: #1e1f26;
+  --color-search-border: #e5e7eb;
+  --color-search-icon: #9ca3af;
+  --color-label: #374151;
+  --color-input: #1e1f26;
+  --color-input-border: #e5e7eb;
+  --color-input-focus: #1e1f26;
+  --color-input-ring: #cef17b80;
+  --color-period-label: #374151;
+  --color-period-button: #f6f7fb;
+  --color-period-ink: #4b5563;
 
-  --color-active-status: #e5f7ed;
-  --color-active-status-ink: #208451;
-  --color-inactive-status-ink: #748094;
-  --color-error: #fff0f0;
-  --color-error-ink: #aa3340;
-  --color-success: #e7f8ee;
-  --color-success-ink: #16834b;
+  /* Status & Badge */
+  --color-active-status: #ebf9f1;
+  --color-active-status-ink: #1e9e63;
+  --color-inactive-status-ink: #6b7280;
+  --color-error: #fff1f2;
+  --color-error-ink: #e11d48;
+  --color-success: #ebf9f1;
+  --color-success-ink: #1e9e63;
 
-  --color-dialog-overlay: #0b1526a8;
-  --color-login: #eef1f8;
-  --color-login-glow: #dce1ff;
-  --color-login-border: #e1e7f1;
-  --color-highlight: #eef0ff;
-  --color-highlight-ink: #333f83;
-  --color-rank: #646bea;
-  --color-metric-label: #7c89a0;
-  --color-chart-label: #8490a3;
-  --color-chart-value: #697894;
-  --color-chart-bar: #8e94fa;
-  --color-chart-track: #eef0f7;
-  --color-chart-progress: #7379eb;
-  --color-photo: #eef4f4;
-  --color-photo-border: #dbe4e7;
-  --color-photo-ink: #577174;
+  /* Grafik & Sorotan Metrik */
+  --color-dialog-overlay: #1e1f2680;
+  --color-highlight: #f4fce3;
+  --color-highlight-ink: #5c8d00;
+  --color-rank: #1e1f26;
+  --color-metric-label: #6b7280;
+  --color-chart-label: #9ca3af;
+  --color-chart-value: #1e1f26;
+  --color-chart-bar: #1e1f26;
+  --color-chart-track: #f3f4f6;
+  --color-chart-progress: #cef17b;
+  --color-metric-emphasis: #f4fce3;
+  --color-metric-negative: #e11d48;
+  --color-photo: #f6f7fb;
+  --color-photo-border: #d1d5db;
+  --color-photo-ink: #6b7280;
 
-  --shadow-brand: 0 10px 24px #6d73ed45;
-  --shadow-panel: 0 5px 25px #1f36550a;
-  --shadow-dialog: 0 25px 80px #08182c44;
-  --shadow-login: 0 24px 70px #1a2c5340;
-  --inset-shadow-nav: inset 3px 0 var(--color-nav-indicator);
+  --shadow-dialog: 0 25px 60px #1e1f2626;
+  --inset-shadow-nav: none;
 
-  --animate-dashboard-enter: dashboard-enter 0.4s ease both;
-  --animate-chart-rise: chart-rise 0.55s ease-out both;
-  --animate-chart-grow: chart-grow 0.65s ease-out both;
-  --animate-chart-draw: chart-draw 1s ease-out forwards;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-dialog-in: dialog-in 220ms var(--ease-ui) both;
+  --animate-scrim-in: scrim-in 160ms ease-out both;
+  --animate-feedback-in: feedback-in 200ms var(--ease-ui) both;
+  --animate-sidebar-label: sidebar-label 180ms var(--ease-ui) both;
+  --animate-chart-rise: chart-rise 420ms var(--ease-ui) both;
 
-  @keyframes dashboard-enter {
-    from { opacity: 0; transform: translateY(8px); }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes scrim-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes feedback-in {
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
+  @keyframes sidebar-label {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
   @keyframes chart-rise {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-  }
-
-  @keyframes chart-grow {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-
-  @keyframes chart-draw {
-    to { stroke-dashoffset: 0; }
+    from { opacity: 0.6; transform: scaleY(0.45); }
+    to { opacity: 1; transform: scaleY(1); }
   }
 }
 
 @layer base {
   html {
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: normal;
+    font-family: system-ui, "Segoe UI", sans-serif;
+    line-height: 1.45;
+    color-scheme: light;
     color: var(--color-ink);
     background: var(--color-page);
   }
 
   button { cursor: pointer; }
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-input-focus);
+    outline-offset: 2px;
+  }
+
+  select option { background: var(--color-surface); color: var(--color-ink); }
   h1, h2, h3 { font-weight: 700; }
   p { margin-bottom: 1em; }
 }

@@ -20,10 +20,12 @@ export default function EntityListSection({
   store,
   rows,
   toolbar,
+  rowActions,
 }: {
   store: EntityStore;
   rows: Row[];
   toolbar?: ReactNode;
+  rowActions?: (row: Row) => ReactNode;
 }) {
   const {
     config,
@@ -85,6 +87,7 @@ export default function EntityListSection({
                   <td className={tableCell} key={k}>{formatCell(k, r[k])}</td>
                 ))}
                 <td className={`${tableCell} text-right whitespace-nowrap`}>
+                  {rowActions?.(r)}
                   <button
                     className={iconButton}
                     aria-label={"Ubah " + String(r.name || r.description)}

@@ -1,21 +1,21 @@
 import {
-  LayoutDashboard,
-  Tags,
   Box,
-  Layers3,
-  ShoppingCart,
-  ReceiptText,
+  Calculator,
   ChartNoAxesCombined,
+  LayoutDashboard,
+  ReceiptText,
   Settings,
+  ShoppingCart,
+  Layers3,
 } from "lucide-react";
 
 export const nav = [
   ["dashboard", "Dashboard", LayoutDashboard],
-  ["categories", "Kategori", Tags],
-  ["products", "Produk", Box],
-  ["materials", "Material", Layers3],
-  ["sales", "Penjualan", ShoppingCart],
+  ["sales", "Transaksi Penjualan", ShoppingCart],
+  ["products", "Data Produk", Box],
+  ["hpp", "Kalkulator HPP", Calculator],
+  ["materials", "Stok Filament", Layers3],
   ["expenses", "Pengeluaran", ReceiptText],
-  ["reports", "Laporan", ChartNoAxesCombined],
+  ["reports", "Laporan Keuangan", ChartNoAxesCombined],
   ["settings", "Pengaturan", Settings],
 ] as const;

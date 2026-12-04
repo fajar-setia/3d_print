@@ -3,7 +3,7 @@ export default function PageFeedback({ error, notice }: { error?: string; notice
   return (
     <>
       {error && <div role="alert" className={errorAlert}>{error}</div>}
-      {notice && <div role="alert" className={successAlert}>{notice}</div>}
+      {notice && <div role="status" className={successAlert}>{notice}</div>}
     </>
   );
 }

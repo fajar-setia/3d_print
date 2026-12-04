@@ -1,6 +1,7 @@
 "use client";
 
-import { fieldInput } from "@/features/global/ui-classes";
+import Link from "next/link";
+import { fieldInput, secondaryButton } from "@/features/global/ui-classes";
 import { useState } from "react";
 import EntityPage from "@/features/global/entities/EntityPage";
 import { useEntities } from "@/features/global/entities/use-entities";
@@ -29,7 +30,7 @@ export default function ProductsPage() {
       toolbar={
         <>
           <select
-            className={fieldInput}
+            className={`${fieldInput} w-auto! compact:w-full!`}
             aria-label="Filter kategori produk"
             value={productCategoryFilter}
             onChange={(e) => setProductCategoryFilter(e.target.value)}
@@ -42,7 +43,7 @@ export default function ProductsPage() {
             ))}
           </select>
           <select
-            className={fieldInput}
+            className={`${fieldInput} w-auto! compact:w-full!`}
             aria-label="Filter status produk"
             value={productStatusFilter}
             onChange={(e) => setProductStatusFilter(e.target.value)}
@@ -51,6 +52,9 @@ export default function ProductsPage() {
             <option value="1">Aktif</option>
             <option value="0">Nonaktif</option>
           </select>
+          <Link className={secondaryButton} href="/categories">
+            Kelola kategori
+          </Link>
         </>
       }
     />

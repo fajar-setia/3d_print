@@ -10,6 +10,7 @@ import {
   tableCell,
   fieldInput,
 } from "@/features/global/ui-classes";
+import ExpenseReport from "./ExpenseReport";
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { formatDate, rupiah } from "@/features/global/format";
@@ -26,7 +27,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeading title="Laporan" description="Pantau kinerja dan ekspor data penjualan." />
+      <PageHeading title="Laporan Keuangan" description="Tinjau omzet, biaya produksi, dan pengeluaran per periode." />
       <PageFeedback error={error} />
       <SummarySection
         store={store}
@@ -84,8 +85,17 @@ export default function ReportsPage() {
             </p>
           )}
         </section>
-        <p className="text-[0.8rem] text-muted">
-          Estimasi laba = omzet penjualan pada periode ini − biaya
+        <section className={panel}>
+          <h2 className={panelTitle}>Penjualan lunas</h2>
+          <p className="mb-2 text-xl font-bold">{rupiah(summary?.paid_sales_total)}</p>
+          <p className="mb-0 text-sm text-muted">
+            Total transaksi berstatus lunas berdasarkan tanggal transaksi dan filter status pesanan.
+          </p>
+        </section>
+        <ExpenseReport rows={summary?.recorded_expenses ?? []} />
+        <p className="text-[0.8rem] leading-relaxed text-muted">
+          Omzet mengikuti tanggal transaksi dan mencakup transaksi yang belum lunas.
+          {" "}Estimasi laba = omzet penjualan pada periode ini − biaya
           produksi item penjualan tersebut − pengeluaran bertanggal
           dalam periode ini yang belum termasuk biaya item.
           Transaksi batal tidak masuk omzet; pengeluaran terkait

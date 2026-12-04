@@ -13,7 +13,7 @@ export default function SalesPage() {
 
   return (
     <>
-      <PageHeading title="Penjualan" description="Kelola data penjualan Anda.">
+      <PageHeading title="Transaksi Penjualan" description="Catat pesanan dan pantau status pembayarannya.">
         <button className={`${primaryButton} mobile:whitespace-normal compact:justify-self-start`} onClick={store.beginSale}>
           <Plus size={18} />
           Catat Penjualan

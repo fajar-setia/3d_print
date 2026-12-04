@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import LoginScreen from "@/features/auth/LoginScreen";
 import { useSession } from "@/features/auth/use-session";
@@ -9,32 +9,76 @@ import Topbar from "./Topbar";
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [mobile, setMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const mobileClose = useRef<HTMLButtonElement>(null);
   const session = useSession();
-  const closeMenu = () => setMobile(false);
+
+  const restoreMobileFocus = useRef(false);
+  const closeMenu = () => {
+    restoreMobileFocus.current = true;
+    setMobileOpen(false);
+  };
+
+  useEffect(() => setMobileOpen(false), [pathname]);
 
   useEffect(() => {
-    setMobile(false);
-  }, [pathname]);
+    if (!mobileOpen) {
+      if (restoreMobileFocus.current) {
+        restoreMobileFocus.current = false;
+        mobileToggle.current?.focus();
+      }
+      return;
+    }
 
-  if (session.checking) return <div className="grid min-h-screen place-items-center text-loading">Memuat aplikasi…</div>;
+    mobileClose.current?.focus();
+    const viewport = window.matchMedia("(max-width: 780px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (!event.matches) setMobileOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) closeMenu();
+    };
+    viewport.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      viewport.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  if (session.checking) {
+    return <div className="grid min-h-screen place-items-center bg-page text-loading">Memuat aplikasi…</div>;
+  }
   if (!session.user) return <LoginScreen session={session} />;
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-page text-ink">
       <Sidebar
         pathname={pathname}
-        mobile={mobile}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        mobileClose={mobileClose}
         closeMenu={closeMenu}
         username={session.user.username}
         logout={() => {
-          closeMenu();
+          setMobileOpen(false);
           return session.logout();
         }}
       />
-      <div className="ml-[244px] min-w-0 flex-1 mobile:ml-0">
-        <Topbar pathname={pathname} openMenu={() => setMobile(true)} />
-        <main className="mx-auto max-w-[1500px] px-[38px] pt-9 pb-[70px] mobile:px-[18px] mobile:py-[25px]">{children}</main>
+      <div className="min-w-0 flex-1" inert={mobileOpen}>
+        <Topbar
+          pathname={pathname}
+          collapsed={collapsed}
+          toggleSidebar={() => setCollapsed((value) => !value)}
+          mobileOpen={mobileOpen}
+          mobileToggle={mobileToggle}
+          openMenu={() => setMobileOpen(true)}
+        />
+        <main className="mx-auto max-w-[1500px] px-6 pt-2 pb-12 mobile:px-4 mobile:py-4">
+          {children}
+        </main>
       </div>
     </div>
   );

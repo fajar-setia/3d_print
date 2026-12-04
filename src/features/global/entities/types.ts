@@ -25,6 +25,8 @@ export type EntityReferences = Record<string, Row[]>;
 export type EntityConfig = {
   title: string;
   endpoint: string;
+  description?: string;
+  itemLabel?: string;
   fields: Field[];
   columns: [string, string][];
   renderCell?: (key: string, value: unknown) => ReactNode;

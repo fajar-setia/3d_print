@@ -3,6 +3,7 @@ import { tokenHash, currentUser } from '@/lib/backend/auth';
 import { bad, errorResponse, originOkay, result, run } from '@/lib/backend/http';
 import { handleLogin } from '@/lib/backend/login';
 import { handleReports } from '@/lib/backend/reports';
+import { handleMaterialStock } from '@/lib/backend/material-stock';
 import { handleSettings } from '@/lib/backend/settings';
 import { handleSales } from '@/lib/backend/sales';
 import { handleEntity, isEntitySection } from '@/lib/backend/entities';
@@ -25,6 +26,7 @@ async function handle(r: NextRequest, { params }: { params: Promise<{ path: stri
       }
     }
     if (section === 'reports') return handleReports(r, sub, method);
+    if (section === 'material-stock') return await handleMaterialStock(r, sub, method);
     if (section === 'settings') return await handleSettings(r, method);
     if (!isEntitySection(section)) return bad('Endpoint tidak ditemukan', 404);
     if (section === 'sales') return await handleSales(r, sub, method, user);

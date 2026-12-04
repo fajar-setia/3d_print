@@ -11,4 +11,7 @@ export type Summary = {
   weekly_sales: Row[];
   recent_sales: Row[];
   sales: Row[];
+  paid_sales_total: number;
+  recorded_expenses: Row[];
+  filament_stock: { material_count: number; in_stock: number };
 };

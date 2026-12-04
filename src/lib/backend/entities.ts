@@ -19,7 +19,7 @@ const values = (type:string,b:Obj) => {
   if (type==='materials') {
     const price_per_kg=money(b.price_per_kg ?? 0);
     if (!name || price_per_kg===null) throw Error('Nama dan harga material tidak valid');
-    return {name,brand:str(b.brand,100),color:str(b.color,100),unit:str(b.unit,30)||'gram',price_per_kg,notes};
+    return {name,brand:str(b.brand,100),color:str(b.color,100),...(Object.hasOwn(b,'unit') ? {unit:str(b.unit,30)||'gram'} : {}),price_per_kg,notes};
   }
   if (type==='expenses') {
     const amount=money(b.amount), d=date(b.date);
