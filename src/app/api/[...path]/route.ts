@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { tokenHash, currentUser } from '@/lib/backend/auth';
-import { bad, errorResponse, originOkay, result, run } from '@/lib/backend/http';
+import { endSession, currentUser } from '@/lib/backend/auth';
+import { bad, errorResponse, originOkay, result } from '@/lib/backend/http';
 import { handleLogin } from '@/lib/backend/login';
 import { handleReports } from '@/lib/backend/reports';
 import { handleMaterialStock } from '@/lib/backend/material-stock';
@@ -21,16 +21,16 @@ async function handle(r: NextRequest, { params }: { params: Promise<{ path: stri
       if (sub === 'me' && method === 'GET') return result({ user });
       if (sub === 'logout' && method === 'POST') {
         const token = r.cookies.get('session')?.value;
-        if (token) run('DELETE FROM sessions WHERE token_hash=?', tokenHash(token));
+        if (token) await endSession(token);
         const res = result({ ok: true }); res.cookies.delete('session'); return res;
       }
     }
-    if (section === 'reports') return handleReports(r, sub, method);
+    if (section === 'reports') return await handleReports(r, sub, method);
     if (section === 'material-stock') return await handleMaterialStock(r, sub, method);
     if (section === 'settings') return await handleSettings(r, method);
     if (!isEntitySection(section)) return bad('Endpoint tidak ditemukan', 404);
     if (section === 'sales') return await handleSales(r, sub, method, user);
-    return await handleEntity(section, sub, method, r);
+    return await handleEntity(section, sub, r);
   } catch (e) {
     return errorResponse(e);
   }

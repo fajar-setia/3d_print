@@ -26,19 +26,20 @@ runuser -u openbot -- git clone --quiet --depth=1 --branch main "$repo" "$stage/
 actual=$(runuser -u openbot -- git -C "$stage/repo" rev-parse HEAD)
 [[ $actual == "$remote" ]] || { echo 'main moved during fetch; retry next run'; exit 1; }
 
-runuser -u openbot -- bash -c 'cd "$1" && npm ci --ignore-scripts --no-audit --no-fund && npm run typecheck && npm run build' _ "$stage/repo"
+runuser -u openbot -- env -u DATABASE_URL bash -c 'cd "$1" && npm ci --ignore-scripts --no-audit --no-fund && npm rebuild @prisma/engines --ignore-scripts=false && npm run typecheck && npm run build' _ "$stage/repo"
 test -f "$stage/repo/.next/BUILD_ID"
 
-# Back up SQLite consistently before any code that could change its schema runs.
+# Require an explicitly prepared database before taking the pre-deploy backup.
+: "${DATABASE_URL:?Set DATABASE_URL via the service environment file}"
+runuser -u openbot -- node "$stage/repo/scripts/migrate-db.mjs" --check
 install -d -m 0700 "$backup_dir" /var/lib/3d-sales-auto-deploy
 test -r "$passphrase_file"
-runuser -u openbot -- env DATABASE_PATH="$app/data/app.sqlite" node "$app/scripts/backup-db.mjs" "$backup_tmp/app.sqlite" >/dev/null
-gzip -n "$backup_tmp/app.sqlite"
+runuser -u openbot -- node "$stage/repo/scripts/backup-db.mjs" "$backup_tmp/app.dump" >/dev/null
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \
-  --symmetric --cipher-algo AES256 --output "$backup_dir/pre-deploy-$stamp.sqlite.gz.gpg" "$backup_tmp/app.sqlite.gz"
+  --symmetric --cipher-algo AES256 --output "$backup_dir/pre-deploy-$stamp.dump.gpg" "$backup_tmp/app.dump"
 gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$passphrase_file" \
-  --decrypt "$backup_dir/pre-deploy-$stamp.sqlite.gz.gpg" | gzip -t
+  --decrypt "$backup_dir/pre-deploy-$stamp.dump.gpg" | pg_restore --file=/dev/null
 if [[ -d "$app/data/product-images" ]]; then
   tar -C "$app/data" -czf "$backup_tmp/product-images.tar.gz" product-images
   gpg --batch --yes --pinentry-mode loopback --passphrase-file "$passphrase_file" \

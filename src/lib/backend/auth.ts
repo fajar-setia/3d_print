@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
-import { db } from './db';
+import { database, safeInteger } from './db';
+import type { TransactionClient } from './db';
 
 export function hashPassword(password: string) {
   const salt = randomBytes(16).toString('hex');
@@ -15,11 +16,20 @@ export function tokenHash(token: string) { return createHash('sha256').update(to
 export async function currentUser() {
   const token = (await cookies()).get('session')?.value;
   if (!token) return null;
-  const row = db.prepare('SELECT users.id,users.username FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires_at>?').get(tokenHash(token), Date.now());
-  return row as { id:number; username:string } | undefined || null;
+  const session = await database().session.findUnique({
+    where: { token_hash: tokenHash(token), expires_at: { gt: BigInt(Date.now()) } },
+    select: { user: { select: { id: true, username: true } } },
+  });
+  return session ? { ...session.user, id: safeInteger(session.user.id) } : null;
 }
-export function newSession(userId: number) {
+export async function newSession(userId: bigint, client: TransactionClient) {
   const token = randomBytes(32).toString('hex');
-  db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run(tokenHash(token),userId,Date.now()+7*86400000);
+  await client.session.create({
+    data: { token_hash: tokenHash(token), user_id: userId, expires_at: BigInt(Date.now() + 7 * 86400000) },
+  });
   return token;
+}
+
+export async function endSession(token: string) {
+  await database().session.deleteMany({ where: { token_hash: tokenHash(token) } });
 }

@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/backend/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            BigInt            @id @default(autoincrement())
+  username      String            @unique
+  password_hash String
+  created_at    String            @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  sessions      Session[]
+  sale_audits   SaleStatusAudit[]
+
+  @@map("users")
+}
+
+model Session {
+  token_hash String @id
+  user_id    BigInt
+  expires_at BigInt
+  user       User   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("sessions")
+}
+
+model Category {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @unique
+  description String    @default("")
+  active      BigInt    @default(1)
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id              BigInt     @id @default(autoincrement())
+  name            String
+  sku             String?    @unique
+  category_id     BigInt?
+  description     String     @default("")
+  image_url       String?
+  price           BigInt
+  production_cost BigInt     @default(0)
+  active          BigInt     @default(1)
+  notes           String     @default("")
+  category        Category?  @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items           SaleItem[]
+  expenses        Expense[]
+
+  @@index([category_id, active], map: "idx_products_category")
+  @@map("products")
+}
+
+model Material {
+  id           BigInt             @id @default(autoincrement())
+  name         String
+  brand        String             @default("")
+  color        String             @default("")
+  unit         String             @default("gram")
+  price_per_kg BigInt             @default(0)
+  notes        String             @default("")
+  stock_grams  BigInt             @default(0)
+  movements    MaterialMovement[]
+
+  @@map("materials")
+}
+
+model MaterialMovement {
+  id            BigInt   @id @default(autoincrement())
+  material_id   BigInt
+  delta_grams   BigInt
+  balance_grams BigInt
+  notes         String   @default("")
+  created_at    String   @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  material      Material @relation(fields: [material_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([material_id, id], map: "idx_material_movements_material")
+  @@map("material_movements")
+}
+
+model Sale {
+  id               BigInt            @id @default(autoincrement())
+  number           String            @unique
+  date             String
+  customer_name    String            @default("")
+  customer_contact String            @default("")
+  subtotal         BigInt
+  discount         BigInt            @default(0)
+  additional_cost  BigInt            @default(0)
+  total            BigInt
+  payment_method   String            @default("cash")
+  payment_status   String            @default("unpaid")
+  order_status     String            @default("new")
+  notes            String            @default("")
+  created_at       String            @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  updated_at       String            @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  items            SaleItem[]
+  status_audit     SaleStatusAudit[]
+  expenses         Expense[]
+
+  @@index([date, order_status], map: "idx_sales_date_status")
+  @@map("sales")
+}
+
+model SaleItem {
+  id           BigInt   @id @default(autoincrement())
+  sale_id      BigInt
+  product_id   BigInt?
+  product_name String
+  sku          String?
+  quantity     BigInt
+  unit_price   BigInt
+  unit_cost    BigInt
+  subtotal     BigInt
+  sale         Sale     @relation(fields: [sale_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product      Product? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([product_id], map: "idx_sale_items_product")
+  @@map("sale_items")
+}
+
+model SaleStatusAudit {
+  id         BigInt  @id @default(autoincrement())
+  sale_id    BigInt
+  user_id    BigInt?
+  field      String
+  old_value  String
+  new_value  String
+  changed_at String  @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  sale       Sale    @relation(fields: [sale_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user       User?   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([sale_id, changed_at], map: "idx_sale_status_audit_sale")
+  @@map("sale_status_audit")
+}
+
+model ExpenseCategory {
+  id       BigInt    @id @default(autoincrement())
+  name     String    @unique
+  active   BigInt    @default(1)
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id                    BigInt           @id @default(autoincrement())
+  date                  String
+  category_id           BigInt?
+  description           String
+  amount                BigInt
+  sale_id               BigInt?
+  product_id            BigInt?
+  included_in_item_cost BigInt           @default(0)
+  notes                 String           @default("")
+  image_url             String?
+  created_at            String           @default(dbgenerated("to_char((statement_timestamp() AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD HH24:MI:SS'::text)"))
+  category              ExpenseCategory? @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale                  Sale?            @relation(fields: [sale_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product               Product?         @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([date], map: "idx_expenses_date")
+  @@map("expenses")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}
+
+// Retain the original PostgreSQL migration ledger for databases that already have it.
+model LegacySchemaMigration {
+  filename String @id
+  checksum String
+
+  @@map("schema_migrations")
+  @@ignore
+}

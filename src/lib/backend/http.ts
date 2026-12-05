@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from './db';
-import type { SQLInputValue } from 'node:sqlite';
+import { DatabaseError, safeInteger } from './db';
+import { Prisma } from './generated/prisma/client';
 
 export type Obj = Record<string, unknown>;
 export const noStore = {'Cache-Control':'no-store, private'};
 export const bad = (message:string,status=400) => NextResponse.json({error:message},{status,headers:noStore});
-export const result = (data:unknown,status=200) => NextResponse.json(data,{status,headers:noStore});
+export const result = (data:unknown,status=200) => new NextResponse(
+  JSON.stringify(data, (_key, value) => typeof value === 'bigint' ? safeInteger(value) : value),
+  { status, headers: { ...noStore, 'Content-Type': 'application/json' } },
+);
 export const str = (v:unknown,max=500) => typeof v==='string' ? v.trim().slice(0,max) : '';
 export const id = (v:unknown) => Number.isSafeInteger(Number(v)) && Number(v)>0 ? Number(v) : 0;
 export const money = (v:unknown) => typeof v==='number' && Number.isSafeInteger(v) && v>=0 ? v : null;
@@ -17,9 +20,6 @@ export const date = (v:unknown) => {
   return year>0 && month>=1 && month<=12 && day>=1 && day<=days[month-1] ? v : null;
 };
 export const flag = (v:unknown) => v===false || v===0 ? 0 : 1;
-export const get = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args as SQLInputValue[]);
-export const all = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args as SQLInputValue[]);
-export const run = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args as SQLInputValue[]);
 const MAX_BODY_BYTES = 64 * 1024;
 export const body = async (r:NextRequest):Promise<Obj> => {
   if (!r.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw Error('Content-Type harus application/json');
@@ -56,8 +56,18 @@ export const errorResponse = (e:unknown) => {
   const message=e instanceof Error?e.message:'Kesalahan server';
   if(message==='Request terlalu besar') return bad(message,413);
   if(message==='Content-Type harus application/json') return bad(message,415);
-  if(message.includes('UNIQUE constraint')) return bad('Data dengan nilai unik ini sudah ada',409);
-  if(message.includes('FOREIGN KEY')) return bad('Data sedang digunakan',409);
-  if(message.includes('SQLITE')) { console.error('Database request failed');return bad('Kesalahan database',500); }
+  if (e instanceof Prisma.PrismaClientKnownRequestError) {
+    if (e.code === 'P2002') return bad('Data dengan nilai unik ini sudah ada', 409);
+    if (e.code === 'P2003') return bad('Data sedang digunakan', 409);
+  }
+  if (e instanceof DatabaseError ||
+      e instanceof Prisma.PrismaClientKnownRequestError ||
+      e instanceof Prisma.PrismaClientUnknownRequestError ||
+      e instanceof Prisma.PrismaClientInitializationError ||
+      e instanceof Prisma.PrismaClientRustPanicError ||
+      e instanceof Prisma.PrismaClientValidationError) {
+    console.error('Database request failed');
+    return bad('Kesalahan database',500);
+  }
   return bad(message,400);
 };

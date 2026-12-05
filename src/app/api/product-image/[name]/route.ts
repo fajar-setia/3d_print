@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { currentUser } from "@/lib/backend/auth";
-import { bad } from "@/lib/backend/http";
+import { bad, errorResponse } from "@/lib/backend/http";
 
 export const runtime = "nodejs";
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
-  if (!await currentUser()) return bad("Silakan masuk", 401);
+  try {
+    if (!await currentUser()) return bad("Silakan masuk", 401);
+  } catch (error) {
+    return errorResponse(error);
+  }
   const { name } = await params;
   if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(name)) return bad("Foto tidak ditemukan", 404);
   try {

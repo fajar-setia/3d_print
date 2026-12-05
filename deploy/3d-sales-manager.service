@@ -8,9 +8,10 @@ User=openbot
 Group=openbot
 WorkingDirectory=/var/lib/openbot/OpenBot/Shared/3d_printProject/app
 Environment=NODE_ENV=production
-Environment=DATABASE_PATH=/var/lib/openbot/OpenBot/Shared/3d_printProject/app/data/app.sqlite
+EnvironmentFile=/etc/3d-sales-manager.env
 Environment=NEXT_TELEMETRY_DISABLED=1
 ExecStartPre=/usr/bin/test -f /var/lib/openbot/OpenBot/Shared/3d_printProject/app/.next/BUILD_ID
+ExecStartPre=/usr/bin/node /var/lib/openbot/OpenBot/Shared/3d_printProject/app/scripts/migrate-db.mjs --check
 ExecStart=/usr/bin/node /var/lib/openbot/OpenBot/Shared/3d_printProject/app/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100
 Restart=on-failure
 RestartSec=5

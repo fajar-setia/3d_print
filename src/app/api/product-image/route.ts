@@ -3,14 +3,18 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { currentUser } from "@/lib/backend/auth";
-import { bad, originOkay } from "@/lib/backend/http";
+import { bad, errorResponse, originOkay } from "@/lib/backend/http";
 
 export const runtime = "nodejs";
 const imageDir = join(process.cwd(), "data", "product-images");
 const maxSize = 5 * 1024 * 1024;
 export async function POST(request: NextRequest) {
   if (!originOkay(request)) return bad("Origin tidak diizinkan", 403);
-  if (!await currentUser()) return bad("Silakan masuk", 401);
+  try {
+    if (!await currentUser()) return bad("Silakan masuk", 401);
+  } catch (error) {
+    return errorResponse(error);
+  }
   const length = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(length) || length < 1) return bad("Ukuran unggahan tidak diketahui", 411);
   if (length > maxSize + 16384) return bad("Foto maksimal 5 MB", 413);

@@ -5,3 +5,4 @@ backups/
 *.tsbuildinfo
 .env*
 !.env.example
+/src/lib/backend/generated/prisma/

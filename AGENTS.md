@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # 3D Sales Manager
 
-Single Next.js 16 (App Router) + React 19 back-office app. SQLite via `node:sqlite` — **Node ≥ 22 required**. No monorepo, no test suite, no linter/formatter.
+Single Next.js 16 (App Router) + React 19 back-office app. PostgreSQL via Prisma ORM with the `pg` adapter, configured with `DATABASE_URL`. Use Node.js 24. No monorepo, no test suite, no linter/formatter.
 
 ## Commands
 
@@ -27,7 +27,10 @@ Single Next.js 16 (App Router) + React 19 back-office app. SQLite via `node:sqli
 - Verify with `npm run typecheck && npm run build`, in that order. There is no lint/test step — do not invent one, and do not add dependencies without asking.
 - `npm run dev` — dev server on :3000
 - `node scripts/create-admin.mjs <name>` — creates/updates admin; reads password from stdin (min 12 chars), so it can be piped
-- `DATABASE_PATH=... node scripts/backup-db.mjs <dest>` — online SQLite backup (used by deploy)
+- `node --env-file=.env.local scripts/migrate-db.mjs` — apply Prisma migrations explicitly
+- `npm run db:studio` — open Prisma Studio on the local computer
+- `node --env-file=.env.local scripts/migrate-sqlite-to-postgres.mjs --dry-run` — validate a legacy SQLite backup import
+- `node --env-file=.env.local scripts/backup-db.mjs <dest>` — PostgreSQL custom archive via `pg_dump` (production uses the service environment)
 
 ## Architecture
 
@@ -43,14 +46,14 @@ Feature-based. **Keep every file under ~300 lines** — the repo was refactored 
 - `api/[...path]/route.ts` dispatches by its first path segment and delegates to `src/lib/backend/*`. Never grow the dispatcher.
 - `src/lib/client/api.ts` — the only fetch wrapper; throws `Error(message)` from `{error}` server responses.
 - `src/lib/backend/` — `http.ts` (validation, responses, `errorResponse`), `login.ts` (rate-limited), `reports.ts`, `sales.ts` (transactions + audit), `entities.ts` (generic CRUD), `settings.ts`, `db.ts`, `auth.ts`. Adding an endpoint = one function in the right module + one line in the dispatcher.
-- `db.ts` creates/alters schema on import (`CREATE TABLE IF NOT EXISTS` + one lazy `ALTER TABLE`). There is no migration tool; schema changes go there, defensively (must tolerate an existing DB).
+- `db.ts` opens one server-side Prisma Client on demand. Update `prisma/schema.prisma` and use versioned migrations under `prisma/migrations/`. Build, typecheck, and dev generate the client. Builds and app startup do not apply migrations.
 
 ## Behavior contracts (easy to break accidentally)
 
 - Money is integer rupiah everywhere; `money()` rejects non-safe-integers. Dates are `YYYY-MM-DD` strings validated by `date()`. All display formatting pins `timeZone: "Asia/Jakarta"` — keep it.
 - API errors are always `{error: string}`. Non-GET requests run a same-origin CSRF check **before** auth. Login is rate-limited per username in `settings` rows prefixed `login:`; `GET /api/settings` must never expose those rows.
 - DELETE semantics: products/categories/expense-categories are archived (`active=0`), expenses/materials are hard-deleted, sales return 405 (cancel via PATCH).
-- Sales POST/PATCH wrap writes in `BEGIN IMMEDIATE`/`ROLLBACK` and record `sale_status_audit` rows — preserve that ordering.
+- Sales writes use one PostgreSQL client per transaction. Lock the sale before changing status and write its audit rows in the same transaction. Lock material rows before changing stock and recording movements.
 - Profit rule: expenses with `included_in_item_cost=1` or linked to cancelled sales are excluded (see comment in `reports.ts`). The explanatory copy in `features/reports/ReportsPage.tsx` mirrors it. Update both together.
 
 ## Gotchas
@@ -63,4 +66,4 @@ Feature-based. **Keep every file under ~300 lines** — the repo was refactored 
 
 ## Deploy
 
-Push to `main` → the VPS polls every ~5 min (`deploy/auto-deploy.sh`, installed root-owned): stages a clone, runs `npm ci && npm run typecheck && npm run build`, backs up the live DB (encrypted), swaps files, health-checks `GET /` = 200 and `GET /api/auth/me` = 401 on :3100, and restores the previous build on any failure. A failing typecheck or build on `main` therefore blocks deploys — always verify locally before pushing. Never run repo scripts as root (see comment in `auto-deploy.sh`).
+The VPS deploy service stages `main`, then runs `npm ci && npm run typecheck && npm run build`. It checks the applied PostgreSQL migrations, backs up the database and photos with encryption, swaps files, and checks `GET /dashboard` = 200 and `GET /api/auth/me` = 401 on :3100. Activation or health-check failures restore the previous build. Never run repo scripts as root (see comment in `auto-deploy.sh`).
